@@ -222,7 +222,7 @@ export default function Home() {
                     <div 
                       key={day} 
                       onClick={() => handleDateClick(dateString)} 
-                      className={`bg-white p-2.5 transition-all cursor-pointer group relative flex flex-col hover:shadow-inner ${weekend ? 'bg-orange-50/40' : 'hover:bg-blue-50/40'}`}
+                      className={`bg-white p-2.5 transition-all duration-300 ease-in-out cursor-pointer group relative flex flex-col hover:shadow-md hover:-translate-y-0.5 ${weekend ? 'bg-orange-50/40 hover:bg-orange-100/50' : 'hover:bg-blue-50/60'}`}
                     >
                       <span className={`inline-flex items-center justify-center w-8 h-8 text-sm font-bold rounded-full mb-2 transition-colors
                         ${isToday ? 'bg-orange-500 text-white shadow-md shadow-orange-500/30' : weekend ? 'text-orange-600' : 'text-blue-900 group-hover:text-blue-700'}`}>
@@ -263,7 +263,7 @@ export default function Home() {
 
       {isModalOpen && (
         <div className="fixed inset-0 bg-blue-950/40 z-50 flex items-end md:items-center justify-center md:p-4 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white p-6 md:p-10 rounded-t-3xl md:rounded-[2rem] shadow-2xl w-full max-w-xl relative animate-slideUp border-t-8 border-emerald-500 max-h-[90vh] overflow-y-auto custom-scrollbar">
+          <div className="backdrop-blur-md bg-white/70 p-6 md:p-10 rounded-t-3xl md:rounded-[2rem] shadow-2xl w-full max-w-xl relative animate-slideUp border-t-8 border-emerald-500 max-h-[90vh] overflow-y-auto custom-scrollbar">
             
             <button 
               onClick={() => setIsModalOpen(false)}
@@ -350,7 +350,7 @@ export default function Home() {
 
               <button 
                 type="submit" disabled={status === 'loading'}
-                className="w-full mt-6 md:mt-8 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl p-4 transition-all disabled:opacity-70 shadow-lg shadow-emerald-600/30 flex justify-center items-center gap-2"
+                className="w-full mt-6 md:mt-8 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl p-4 transition-all duration-300 ease-in-out disabled:opacity-70 shadow-lg shadow-emerald-600/30 hover:shadow-emerald-500/40 hover:-translate-y-1 flex justify-center items-center gap-2"
               >
                 {status === 'loading' ? 'Mengecek Jadwal...' : 'Kirim Permohonan via WhatsApp'}
               </button>
@@ -376,7 +376,7 @@ export default function Home() {
                 return (
                   <div className="space-y-3 max-h-40 overflow-y-auto custom-scrollbar pr-2">
                     {dayBookings.map(b => (
-                      <div key={b.id} className="flex justify-between items-center p-3.5 bg-blue-50/50 rounded-xl border border-blue-100 hover:bg-white hover:shadow-sm transition-all">
+                      <div key={b.id} className="flex justify-between items-center p-3.5 bg-blue-50/50 rounded-xl border border-blue-100 hover:bg-white hover:shadow-md transition-all duration-300 ease-in-out hover:-translate-y-0.5">
                         <div>
                           <p className="text-sm font-bold text-blue-900">{b.jamMulai} - {b.jamSelesai} WIB</p>
                           <p className="text-xs font-semibold text-blue-700 mt-1">{b.nama} <span className="font-medium opacity-75">({b.bidang})</span></p>
