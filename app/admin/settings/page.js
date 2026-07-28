@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { doc, getDoc, setDoc, collection, query, where, getDocs, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, query, where, getDocs, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from "../../firebaseConfig"; // Pastikan path ke firebaseConfig sudah benar
 
 export default function AdminSettings() {
@@ -13,6 +13,7 @@ export default function AdminSettings() {
   // === STATE UNTUK ADMIN DASHBOARD ===
   const [waNumber, setWaNumber] = useState('');
   const [pendingBookings, setPendingBookings] = useState([]);
+  const [approvedBookings, setApprovedBookings] = useState([]);
   const [loading, setLoading] = useState(false);
 
   // 🔐 PASSCODE RAHASIA
@@ -51,6 +52,18 @@ export default function AdminSettings() {
       const snapshot = await getDocs(q);
       const bookings = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setPendingBookings(bookings);
+
+      const qApproved = query(collection(db, 'peminjaman'), where('status', '==', 'disetujui'));
+      const snapshotApproved = await getDocs(qApproved);
+      const approved = snapshotApproved.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      
+      // Sort dari yang terdekat/terbaru berdasarkan tanggal & jam mulai
+      approved.sort((a, b) => {
+        const dateA = new Date(`${a.tanggal}T${a.jamMulai}`);
+        const dateB = new Date(`${b.tanggal}T${b.jamMulai}`);
+        return dateB - dateA;
+      });
+      setApprovedBookings(approved);
     } catch (error) {
       console.error("Gagal mengambil data:", error);
     } finally {
@@ -74,9 +87,24 @@ export default function AdminSettings() {
       await updateDoc(bookingRef, { status: newStatus });
       
       setPendingBookings(prev => prev.filter(b => b.id !== id));
+      if (newStatus === 'disetujui') {
+        fetchData(); // Refresh data to update the approved list
+      }
     } catch (error) {
       console.error(error);
       alert('Gagal mengubah status.');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Yakin ingin menghapus dan membatalkan jadwal ini secara permanen?')) return;
+    try {
+      await deleteDoc(doc(db, 'peminjaman', id));
+      setApprovedBookings(prev => prev.filter(b => b.id !== id));
+      alert('Jadwal berhasil dihapus!');
+    } catch (error) {
+      console.error(error);
+      alert('Gagal menghapus jadwal.');
     }
   };
 
@@ -247,9 +275,64 @@ export default function AdminSettings() {
               )}
             </div>
           </div>
+        </div>
 
+        {/* BAGIAN BAWAH: DAFTAR JADWAL DISETUJUI */}
+        <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-blue-100 mt-8">
+          <div className="flex items-center gap-3 mb-6 border-b border-blue-50 pb-6">
+            <div className="p-3 bg-blue-50 rounded-xl">
+              <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-blue-900 tracking-tight">Jadwal Terdaftar (Disetujui)</h2>
+              <p className="text-xs font-bold text-blue-500 mt-1 uppercase tracking-wider">{approvedBookings.length} Jadwal</p>
+            </div>
+          </div>
+
+          {approvedBookings.length === 0 ? (
+            <div className="text-center py-12 px-4 bg-blue-50/30 rounded-2xl border border-dashed border-blue-100">
+              <p className="text-sm font-medium text-blue-600">Belum ada jadwal yang disetujui.</p>
+            </div>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {approvedBookings.map((booking) => (
+                <div key={booking.id} className="border border-blue-100 rounded-2xl p-5 hover:shadow-lg hover:shadow-blue-50 transition-all bg-white flex flex-col relative overflow-hidden">
+                  <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-emerald-400"></div>
+                  
+                  <div className="flex justify-between items-start mb-3 pl-2">
+                    <div className="truncate pr-2">
+                      <h3 className="font-extrabold text-blue-900 text-lg truncate">{booking.nama}</h3>
+                      <p className="text-xs font-bold text-blue-500 uppercase tracking-wider mt-0.5">{booking.bidang}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 mb-5 pl-2 flex-1">
+                    <div className="bg-blue-50/50 p-3 rounded-xl border border-blue-50">
+                      <p className="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">Jadwal</p>
+                      <p className="text-sm font-bold text-blue-900">{formatDate(booking.tanggal)}</p>
+                      <p className="text-sm font-bold text-blue-900">{booking.jamMulai} — {booking.jamSelesai} WIB</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">Keperluan</p>
+                      <p className="text-sm font-medium text-blue-800 leading-snug">{booking.keperluan}</p>
+                    </div>
+                  </div>
+
+                  <div className="pl-2 mt-auto">
+                    <button 
+                      onClick={() => handleDelete(booking.id)}
+                      className="w-full bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white py-2.5 rounded-xl text-sm font-bold transition-all border border-rose-100 hover:border-rose-500 flex items-center justify-center gap-2"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                      Hapus Jadwal
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
-}
+}
