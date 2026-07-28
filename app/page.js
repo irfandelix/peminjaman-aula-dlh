@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { collection, addDoc, getDocs, query, where, getDoc, doc } from "firebase/firestore"; 
 import { db } from "./firebaseConfig"; 
 import Link from 'next/link';
+import Lottie from 'lottie-react';
+import successAnimation from '../public/success-animation.json';
 
 export default function Home() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -34,6 +36,7 @@ export default function Home() {
   
   const [status, setStatus] = useState('idle'); 
   const [toast, setToast] = useState({ show: false, message: '', type: 'error' });
+  const [showSuccessAnim, setShowSuccessAnim] = useState(false);
 
   const [currentDate, setCurrentDate] = useState(new Date());
   const [schedules, setSchedules] = useState([]);
@@ -133,6 +136,8 @@ export default function Home() {
       showToast('Berhasil! Jadwal telah dicatat.', 'success');
       setFormData({ nama: '', bidang: '', tanggal: '', jamMulai: '', jamSelesai: '', keperluan: '' });
       setIsModalOpen(false);
+      setShowSuccessAnim(true);
+      setTimeout(() => setShowSuccessAnim(false), 3500);
 
     } catch (error) {
       console.error(error);
@@ -148,6 +153,15 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#f8fafc] md:p-8 relative selection:bg-blue-900 selection:text-white">
       
+      {showSuccessAnim && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-white/80 backdrop-blur-sm animate-fadeIn">
+          <div className="w-72 h-72 md:w-96 md:h-96 flex flex-col items-center justify-center">
+            <Lottie animationData={successAnimation} loop={false} />
+            <p className="text-xl md:text-2xl font-extrabold text-emerald-600 mt-4 animate-bounce">Berhasil Tersimpan!</p>
+          </div>
+        </div>
+      )}
+
       <div className={`fixed top-5 right-5 z-[100] transform transition-all duration-300 ${toast.show ? 'translate-y-0 opacity-100' : '-translate-y-4 opacity-0 pointer-events-none'}`}>
         <div className={`px-6 py-4 rounded-xl shadow-2xl text-white font-medium flex items-center gap-3 tracking-wide ${toast.type === 'error' ? 'bg-orange-600' : 'bg-emerald-600'}`}>
           <p>{toast.message}</p>
