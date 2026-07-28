@@ -262,8 +262,8 @@ export default function Home() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-blue-950/40 z-50 flex items-end md:items-center justify-center md:p-4 backdrop-blur-sm animate-fadeIn">
-          <div className="backdrop-blur-md bg-white/70 p-6 md:p-10 rounded-t-3xl md:rounded-[2rem] shadow-2xl w-full max-w-xl relative animate-slideUp border-t-8 border-emerald-500 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div className="fixed inset-0 bg-slate-900/20 z-50 flex items-end md:items-center justify-center md:p-4 backdrop-blur-sm animate-fadeIn">
+          <div className="backdrop-blur-xl bg-white/90 p-6 md:p-10 rounded-t-3xl md:rounded-[2rem] shadow-2xl w-full max-w-xl relative animate-slideUp border-t-8 border-emerald-500 max-h-[90vh] overflow-y-auto custom-scrollbar">
             
             <button 
               onClick={() => setIsModalOpen(false)}
