@@ -131,7 +131,14 @@ export default function Home() {
 
       const pesanWA = `*Permohonan Peminjaman Aula*%0A%0AAcara : ${formData.keperluan}%0ANama : ${formData.nama}%0ABidang : ${formData.bidang}%0ATanggal : ${formatDate(formData.tanggal)}%0AJam : ${formData.jamMulai} - ${formData.jamSelesai}%0A%0AMohon Persetujuan untuk Peminjaman Ruang Aula pada Aplikasi.%0ATerima kasih.`;
       
-      window.open(`https://wa.me/${nomorAdmin}?text=${pesanWA}`, '_blank');
+      const waLink = `https://wa.me/${nomorAdmin}?text=${pesanWA}`;
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      
+      if (isMobile) {
+        window.location.href = waLink;
+      } else {
+        window.open(waLink, '_blank');
+      }
       
       showToast('Berhasil! Jadwal telah dicatat.', 'success');
       setFormData({ nama: '', bidang: '', tanggal: '', jamMulai: '', jamSelesai: '', keperluan: '' });
