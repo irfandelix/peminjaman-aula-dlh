@@ -99,6 +99,9 @@ export default function Home() {
   const month = currentDate.getMonth();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstDayOfMonth = new Date(year, month, 1).getDay();
+  const totalRows = Math.ceil((firstDayOfMonth + daysInMonth) / 7);
+  const desktopRowsClass =
+    totalRows === 6 ? 'md:grid-rows-6' : totalRows === 4 ? 'md:grid-rows-4' : 'md:grid-rows-5';
   const todayKey = formatLocalDateKey(new Date());
   const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
 
@@ -181,7 +184,7 @@ export default function Home() {
   const nextMonth = () => setCurrentDate(new Date(year, month + 1, 1));
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] md:p-8 relative selection:bg-blue-900 selection:text-white">
+    <main className="min-h-screen md:h-dvh md:overflow-hidden bg-[#f8fafc] md:p-4 lg:p-6 relative selection:bg-blue-900 selection:text-white flex flex-col">
       {showSuccessAnim && (
         <div
           role="status"
@@ -211,17 +214,17 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto">
-        <div className="bg-white p-4 md:p-8 md:rounded-2xl border-b md:border border-slate-200 min-h-screen md:min-h-0">
-          <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 gap-4">
+      <div className="max-w-6xl mx-auto w-full md:flex-1 md:min-h-0 flex flex-col">
+        <div className="bg-white p-4 md:p-5 md:rounded-2xl border-b md:border border-slate-200 min-h-screen md:min-h-0 md:flex-1 flex flex-col">
+          <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3 shrink-0">
             <div>
               <p className="text-xs font-bold text-orange-700 uppercase tracking-wider">
                 Dinas Lingkungan Hidup Kabupaten Sragen
               </p>
-              <h1 className="text-2xl md:text-4xl font-extrabold text-blue-900 tracking-tight mt-1">
+              <h1 className="text-2xl md:text-3xl font-extrabold text-blue-900 tracking-tight mt-0.5">
                 {getMonthName(month)} {year}
               </h1>
-              <p className="text-sm font-medium text-slate-700 mt-1.5">
+              <p className="text-sm font-medium text-slate-700 mt-1">
                 Pilih tanggal pada kalender untuk mengajukan peminjaman aula.
               </p>
             </div>
@@ -296,16 +299,16 @@ export default function Home() {
             </div>
           )}
 
-          <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden">
-            <div className="grid grid-cols-7 bg-slate-50 border-b border-slate-200">
+          <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden md:flex-1 md:min-h-0 flex flex-col">
+            <div className="grid grid-cols-7 bg-slate-50 border-b border-slate-200 shrink-0">
               {DAY_NAMES.map((day) => (
-                <div key={day} className="py-3 text-center text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <div key={day} className="py-2.5 text-center text-xs font-bold text-slate-700 uppercase tracking-wider">
                   {day}
                 </div>
               ))}
             </div>
 
-            <div className="grid grid-cols-7 md:auto-rows-[minmax(120px,_1fr)] gap-px bg-slate-200">
+            <div className={`grid grid-cols-7 ${desktopRowsClass} md:flex-1 md:min-h-0 gap-px bg-slate-200`}>
               {Array.from({ length: firstDayOfMonth }).map((_, i) => (
                 <div key={`empty-${i}`} className="bg-slate-50 min-h-[52px] md:min-h-0 p-1.5 md:p-2" />
               ))}
@@ -325,12 +328,12 @@ export default function Home() {
                     type="button"
                     onClick={() => handleDateClick(dateString)}
                     aria-label={`Ajukan peminjaman ${formatDateId(dateString)}, ${dayBookings.length} jadwal`}
-                    className={`min-h-[52px] md:min-h-[120px] p-1.5 md:p-2.5 text-left transition-colors flex flex-col items-center md:items-stretch justify-between md:justify-start relative group ${
+                    className={`min-h-[52px] md:min-h-0 p-1.5 md:p-2 text-left transition-colors flex flex-col items-center md:items-stretch justify-between md:justify-start relative group overflow-hidden ${
                       weekend ? 'bg-orange-50/50 hover:bg-orange-100/60' : 'bg-white hover:bg-blue-50/60'
                     }`}
                   >
                     <span
-                      className={`inline-flex items-center justify-center w-8 h-8 text-sm font-bold rounded-full ${
+                      className={`inline-flex items-center justify-center w-7 h-7 md:w-7 md:h-7 text-xs md:text-sm font-bold rounded-full shrink-0 ${
                         isToday
                           ? 'bg-orange-700 text-white'
                           : weekend
@@ -347,12 +350,12 @@ export default function Home() {
                       </span>
                     )}
 
-                    <div className="hidden md:block space-y-1.5 mt-2 overflow-y-auto max-h-24 w-full">
-                      {dayBookings.map((b) => (
+                    <div className="hidden md:flex md:flex-col gap-1 mt-1 w-full min-h-0 overflow-hidden">
+                      {dayBookings.slice(0, 2).map((b) => (
                         <div
                           key={b.id}
                           title={`${b.jamMulai}-${b.jamSelesai} | ${b.nama} (${b.bidang})`}
-                          className={`text-xs px-2 py-1 rounded-md truncate font-medium border ${
+                          className={`text-[11px] px-1.5 py-0.5 rounded truncate font-medium border shrink-0 ${
                             b.status === 'disetujui'
                               ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
                               : 'border-orange-200 bg-orange-50 text-orange-900'
@@ -362,6 +365,11 @@ export default function Home() {
                           {b.keperluan}
                         </div>
                       ))}
+                      {dayBookings.length > 2 && (
+                        <span className="text-[11px] font-bold text-blue-700 px-1">
+                          +{dayBookings.length - 2} lainnya
+                        </span>
+                      )}
                     </div>
                   </button>
                 );
@@ -369,7 +377,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-4 mt-5 text-xs font-bold text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div className="flex flex-wrap gap-4 mt-3 text-xs font-bold text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 shrink-0">
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-orange-700 inline-block" aria-hidden="true" />
               Menunggu Persetujuan
