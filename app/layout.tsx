@@ -7,9 +7,6 @@ const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Peminjaman Aula DLH Kabupaten Sragen",
   description: "Sistem Administrasi Peminjaman Ruang Aula Dinas Lingkungan Hidup Kabupaten Sragen.",
-  icons: {
-    icon: './public/auladlh.ico', // Pastikan kamu punya logo/icon kalau mau diganti
-  },
 };
 
 export default function RootLayout({
@@ -19,7 +16,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className={plusJakartaSans.className}>{children}</body>
+      <body className={`${plusJakartaSans.className} bg-[#f8fafc] text-slate-900 antialiased`}>
+        {children}
+      </body>
     </html>
   );
 }
