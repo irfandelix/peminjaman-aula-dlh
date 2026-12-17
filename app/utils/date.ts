@@ -64,3 +64,22 @@ export function hasTimeConflict(
     (b) => b.status !== 'ditolak' && jamMulai < b.jamSelesai && jamSelesai > b.jamMulai,
   );
 }
+
+export function buildWhatsAppUrl(
+  phone: string,
+  data: { keperluan: string; nama: string; bidang: string; tanggal: string; jamMulai: string; jamSelesai: string },
+): string {
+  const message = [
+    '*Permohonan Peminjaman Aula*',
+    '',
+    `Acara : ${data.keperluan}`,
+    `Nama : ${data.nama}`,
+    `Bidang : ${data.bidang}`,
+    `Tanggal : ${formatDateId(data.tanggal)}`,
+    `Jam : ${data.jamMulai} - ${data.jamSelesai}`,
+    '',
+    'Mohon Persetujuan untuk Peminjaman Ruang Aula pada Aplikasi.',
+    'Terima kasih.',
+  ].join('\n');
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}

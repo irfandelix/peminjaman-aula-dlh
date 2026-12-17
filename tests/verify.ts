@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {
+  buildWhatsAppUrl,
   formatDateId,
   formatLocalDateKey,
   hasTimeConflict,
@@ -20,5 +21,19 @@ const bookings = [
 assert.ok(hasTimeConflict(bookings, '10:00', '12:00'));
 assert.equal(hasTimeConflict(bookings, '11:00', '12:00'), undefined);
 assert.equal(hasTimeConflict(bookings, '13:30', '14:30'), undefined);
+
+const waUrl = buildWhatsAppUrl('6281234567890', {
+  keperluan: 'Sidang Dokumen Lingkungan 5 Ruas Jalan DPU & Pembahasan #1',
+  nama: 'Budi',
+  bidang: 'Bidang 1 (P3LH)',
+  tanggal: '2026-12-17',
+  jamMulai: '08:00',
+  jamSelesai: '11:00',
+});
+const decodedWaText = new URL(waUrl).searchParams.get('text') || '';
+assert.ok(decodedWaText.includes('Acara : Sidang Dokumen Lingkungan 5 Ruas Jalan DPU & Pembahasan #1'));
+assert.ok(decodedWaText.includes('Nama : Budi'));
+assert.ok(decodedWaText.includes('Jam : 08:00 - 11:00'));
+assert.ok(decodedWaText.includes('Terima kasih.'));
 
 console.log('All date/conflict checks passed.');

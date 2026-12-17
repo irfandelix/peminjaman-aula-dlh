@@ -9,6 +9,7 @@ import successAnimation from '../public/success-animation.json';
 import {
   DAY_NAMES,
   TIME_OPTIONS,
+  buildWhatsAppUrl,
   formatDateId,
   formatLocalDateKey,
   getMonthName,
@@ -157,8 +158,7 @@ export default function Home() {
       const nomorAdmin =
         adminDoc.exists() && adminDoc.data().adminWaNumber ? adminDoc.data().adminWaNumber : '6281234567890';
 
-      const pesanWA = `*Permohonan Peminjaman Aula*%0A%0AAcara : ${formData.keperluan}%0ANama : ${formData.nama}%0ABidang : ${formData.bidang}%0ATanggal : ${formatDateId(formData.tanggal)}%0AJam : ${formData.jamMulai} - ${formData.jamSelesai}%0A%0AMohon Persetujuan untuk Peminjaman Ruang Aula pada Aplikasi.%0ATerima kasih.`;
-      const waLink = `https://wa.me/${nomorAdmin}?text=${pesanWA}`;
+      const waLink = buildWhatsAppUrl(nomorAdmin, formData);
 
       showToast('Permohonan tersimpan. Membuka WhatsApp admin...', 'success');
       setFormData(INITIAL_FORM);
